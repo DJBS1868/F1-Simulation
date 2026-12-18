@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>TWELVE — One Lap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600;1,700;1,800&family=Titillium+Web:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <div id="app">
+    <canvas id="scene" aria-label="Top down Formula 1 race simulation"></canvas>
+    <div class="screen-grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- ============ MENU ============ -->
+    <section id="menu" class="layer menu-layer">
+      <div class="menu-scroll">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-num">12</span>
+            <span class="brand-txt">MONTHS<br><b>ONE LAP</b></span>
+          </div>
+          <div class="top-actions">
+            <button class="icon-btn" id="sound-menu" aria-label="Toggle sound">
+              <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="hero">
+          <div class="eyebrow"><span class="live-dot"></span> SEASON SIMULATION · 2026</div>
+          <h1>TWELVE<span class="red-dot">.</span></h1>
+          <p class="tagline">Twelve months. One lap.<br><em>You don't drive.</em></p>
+          <div class="hero-strip">
+            <span>1 LAP</span><i></i><span>12 CARS</span><i></i><span>NO CONTROL</span>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span>SELECT CIRCUIT</span>
+            <span class="panel-meta" id="track-count">03 REAL TRACKS</span>
+          </div>
+          <div id="track-list" class="track-list"></div>
+        </section>
+
+        <section class="panel script-panel">
+          <div class="panel-head">
+            <span>RACE SCRIPT</span>
+            <button class="text-btn" id="edit-script">EDIT SCRIPT</button>
+          </div>
+          <div id="script-summary" class="script-summary"></div>
+        </section>
+
+        <button id="start-btn" class="start-btn">
+          <span class="start-flag">
+            <svg viewBox="0 0 24 24"><path d="M5 3v18M5 4h14l-3 4 3 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="start-copy">
+            <b>LIGHTS OUT</b>
+            <small>RUN THE SCRIPT · 1 LAP</small>
+          </span>
+          <span class="start-arrow">→</span>
+        </button>
+        <div class="footnote">Camera follows the front pack. Sit back and watch the season unfold.</div>
+      </div>
+    </section>
+
+    <!-- ============ RACE HUD ============ -->
+    <section id="race-ui" class="layer hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="race-id">
+          <span class="race-track" id="hud-track">SILVERSTONE</span>
+          <span class="lap-chip">LAP <b>1</b>/1</span>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="speed-btn" aria-label="Change simulation speed">1×</button>
+          <button class="hud-btn" id="pause-btn" aria-label="Pause race">
+            <svg class="ico-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor"/></svg>
+            <svg class="ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="hud-btn" id="sound-race" aria-label="Toggle sound">
+            <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="240" height="240"></canvas>
+        <span class="map-label" id="map-label">GB · SILVERSTONE</span>
+      </div>
+
+      <div class="tower-wrap">
+        <div class="tower-head"><span>LIVE TIMING</span><span id="tower-lap">L1</span></div>
+        <div id="tower" class="tower"></div>
+      </div>
+
+      <div id="flag-banner" class="flag-banner hidden"><span class="flag-ico"></span><span id="flag-text">YELLOW FLAG</span></div>
+
+      <div id="feed" class="feed"></div>
+
+      <div class="race-bottom">
+        <div class="leader-strip">
+          <div class="leader-name"><span class="leader-dot" id="leader-dot"></span><span id="leader-name">MARCH</span><small>RACE LEADER</small></div>
+          <div class="race-clock" id="race-clock">00:00.000</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div><i class="sector s1"></i><i class="sector s2"></i></div>
+          <div class="progress-labels"><span>START</span><span>S1</span><span>S2</span><span>FINISH</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ START LIGHTS ============ -->
+    <section id="lights" class="layer hidden" aria-label="Start lights">
+      <div class="lights-shade"></div>
+      <div class="lights-wrap">
+        <div class="gantry">
+          <div class="gantry-arm left"></div>
+          <div class="gantry-body">
+            <div class="gantry-top">
+              <span>START PROCEDURE</span><span id="gantry-track">SILVERSTONE</span>
+            </div>
+            <div class="pods">
+              <div class="pod" data-pod="0"><i class="lamp"></i><i class="lamp"></i></div>
+              <div class="pod" data-pod="1"><i class="lamp"></i><i class="lamp"></i></div>
+              <div class="pod" data-pod="2"><i class="lamp"></i><i class="lamp"></i></div>
+              <div class="pod" data-pod="3"><i class="lamp"></i><i class="lamp"></i></div>
+              <div class="pod" data-pod="4"><i class="lamp"></i><i class="lamp"></i></div>
+            </div>
+            <div class="gantry-foot"></div>
+          </div>
+          <div class="gantry-arm right"></div>
+        </div>
+        <div class="lights-caption" id="lights-caption">GET READY</div>
+        <div class="lights-sub" id="lights-sub">TWELVE MONTHS ON THE GRID</div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section id="results" class="layer hidden">
+      <div class="results-shade"></div>
+      <div class="results-card">
+        <div class="results-top">
+          <div class="eyebrow">CHEQUERED FLAG</div>
+          <h2>RACE<br><span>COMPLETE</span></h2>
+          <div class="winner-block">
+            <span class="winner-label">WINNER</span>
+            <span id="winner-name" class="winner-name">JULY</span>
+            <span id="winner-sub" class="winner-sub">SILVERSTONE · 1 LAP</span>
+          </div>
+        </div>
+        <div class="result-stats" id="result-stats"></div>
+        <div class="classification">
+          <div class="class-head"><span>POS</span><span>MONTH</span><span>TIME / STATUS</span></div>
+          <ol id="result-list"></ol>
+        </div>
+        <div class="result-actions">
+          <button id="again-btn" class="start-btn compact"><span class="start-copy"><b>RUN IT BACK</b><small>SAME TRACK · SAME SCRIPT</small></span><span class="start-arrow">↻</span></button>
+          <button id="menu-btn" class="ghost-btn">GARAGE / CHANGE CIRCUIT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCRIPT MODAL ============ -->
+    <section id="script-modal" class="layer hidden">
+      <div class="modal-shade"></div>
+      <div class="modal-card">
+        <header class="modal-head">
+          <div>
+            <div class="eyebrow">RACE DIRECTOR</div>
+            <h3>SCRIPT THE SEASON</h3>
+          </div>
+          <button id="close-script" class="close-btn" aria-label="Close">×</button>
+        </header>
+        <div class="modal-tabs">
+          <button class="tab active" data-tab="builder">BUILDER</button>
+          <button class="tab" data-tab="json">JSON</button>
+        </div>
+        <div class="modal-scroll">
+          <div id="builder-pane">
+            <section class="editor-section">
+              <div class="editor-head"><h4>FINISH ORDER</h4><span>Use ↑ ↓ to set the classification</span></div>
+              <div id="order-list" class="order-list"></div>
+            </section>
+            <section class="editor-section">
+              <div class="editor-head"><h4>INCIDENTS</h4><button id="add-incident" class="mini-add">+ ADD INCIDENT</button></div>
+              <div id="incident-list" class="incident-list"></div>
+              <p class="editor-hint">Incidents fire when the leader reaches the chosen percentage of the lap. Crashed cars are classified DNF.</p>
+            </section>
+          </div>
+          <div id="json-pane" class="hidden">
+            <textarea id="json-input" spellcheck="false" aria-label="Race script JSON"></textarea>
+            <div class="json-help">
+              <b>FORMAT</b><br>
+              <code>finishOrder</code>: array of month ids (jan…dec).<br>
+              <code>events</code>: <code>{ type: "crash" | "spin" | "overtake", at: 0…1, car, target, note }</code>.
+            </div>
+          </div>
+        </div>
+        <footer class="modal-foot">
+          <div class="preset-row">
+            <button class="preset" data-preset="opener">SEASON OPENER</button>
+            <button class="preset" data-preset="chaos">CHAOS</button>
+            <button class="preset" data-preset="clean">CLEAN</button>
+          </div>
+          <div id="script-error" class="script-error"></div>
+          <button id="apply-script" class="apply-btn">APPLY SCRIPT</button>
+        </footer>
+      </div>
+    </section>
+
+    <div id="toast" class="toast"></div>
+  </div>
+</div>
+
+<script src="js/tracks.js"></script>
+<script src="js/data.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
